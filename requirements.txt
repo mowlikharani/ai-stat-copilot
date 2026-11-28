@@ -1,0 +1,9 @@
+streamlit
+duckdb
+pandas
+scipy
+numpy
+plotly
+statsmodels
+groq
+python-dotenv
