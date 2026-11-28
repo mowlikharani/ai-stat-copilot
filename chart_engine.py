@@ -20,7 +20,7 @@ def build_chart(df: pd.DataFrame, chart_type: str, col_x: str, col_y: str = None
         return px.bar(agg, x=col_x, y=col_y, color=col_x, title=title or f"Average {col_y} by {col_x}")
 
     elif chart_type == "grouped_bar":
-        if col_z and col_z in plot_df.columns:
+        if col_z and col_z in plot_df.columns and col_z != col_x:
             agg = plot_df.groupby([col_x, col_z], as_index=False)[col_y].mean().head(40)
             return px.bar(agg, x=col_x, y=col_y, color=col_z, barmode="group", title=title or f"{col_y} by {col_x} & {col_z}")
         agg = plot_df.groupby(col_x, as_index=False)[col_y].mean().head(20)
@@ -58,7 +58,7 @@ def build_chart(df: pd.DataFrame, chart_type: str, col_x: str, col_y: str = None
         return fig
 
     elif chart_type == "stacked_bar":
-        if col_z and col_z in plot_df.columns:
+        if col_z and col_z in plot_df.columns and col_z != col_x:
             agg = plot_df.groupby([col_x, col_z], as_index=False)[col_y].sum().head(40)
             return px.bar(agg, x=col_x, y=col_y, color=col_z, barmode="stack", title=title or f"Stacked Breakdown: {col_y} by {col_x}")
         agg = plot_df.groupby(col_x, as_index=False)[col_y].sum().head(20)
@@ -69,7 +69,7 @@ def build_chart(df: pd.DataFrame, chart_type: str, col_x: str, col_y: str = None
         sub = sub[sub[col_y] > 0].head(100)
         if sub.empty:
             return None
-        path_cols = [c for c in [col_x, col_z] if c and c in sub.columns]
+        path_cols = list(dict.fromkeys([c for c in [col_x, col_z] if c and c in sub.columns]))
         return px.treemap(sub, path=path_cols, values=col_y, title=title or f"Treemap Hierarchy: {col_y}")
 
     elif chart_type == "sunburst":
@@ -77,7 +77,7 @@ def build_chart(df: pd.DataFrame, chart_type: str, col_x: str, col_y: str = None
         sub = sub[sub[col_y] > 0].head(100)
         if sub.empty:
             return None
-        path_cols = [c for c in [col_x, col_z] if c and c in sub.columns]
+        path_cols = list(dict.fromkeys([c for c in [col_x, col_z] if c and c in sub.columns]))
         return px.sunburst(sub, path=path_cols, values=col_y, title=title or f"Sunburst Hierarchy: {col_y}")
 
     elif chart_type == "funnel":
