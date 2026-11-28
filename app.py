@@ -25,19 +25,24 @@ if uploaded_file:
         st.dataframe(df.head(10), width="stretch")
 
     # Auto-detect single column names safely without brackets
-    num_cols = [c for c in df.select_dtypes(include=[np.number]).columns if df[c].nunique() > 5]
+    cat_cols = [c for c in df.columns if 2 <= df[c].nunique() <= 15]
+    cat_1 = next(iter(cat_cols), next(iter(df.columns)))
+    cat_2_candidates = [c for c in df.columns if c != cat_1 and 2 <= df[c].nunique() <= 20]
+    cat_2 = next(iter(cat_2_candidates), next((c for c in df.columns if c != cat_1), cat_1))
+
+    # Pick numeric columns that are NOT the category column (works even on 4-row summary tables!)
+    num_cols = [c for c in df.select_dtypes(include=[np.number]).columns if c != cat_1 and df[c].nunique() > 5]
+    if not num_cols:
+        num_cols = [c for c in df.select_dtypes(include=[np.number]).columns if c != cat_1]
     if not num_cols:
         num_cols = df.select_dtypes(include=[np.number]).columns.tolist()
 
-    cat_cols = [c for c in df.columns if 2 <= df[c].nunique() <= 15]
     date_cols = [c for c in df.columns if "date" in c.lower() or "time" in c.lower()]
-
-    cat_1 = next(iter(cat_cols), next(iter(df.columns)))
     num_it = iter(num_cols)
     num_1 = next(num_it, cat_1)
     num_2 = next(num_it, num_1)
     num_3 = next(num_it, num_1)
-    time_col = next(iter(date_cols), cat_1)
+    time_col = next(iter(date_cols), cat_2)
 
     # ==========================================
     # PART 1: AUTOMATIC 5-CATEGORY VISUAL GALLERY
