@@ -19,7 +19,11 @@ def show_chart(fig):
 uploaded_file = st.file_uploader("Upload your dataset (CSV)", type=["csv"])
 
 if uploaded_file:
+    try:
     df = pd.read_csv(uploaded_file)
+except UnicodeDecodeError:
+    uploaded_file.seek(0)
+    df = pd.read_csv(uploaded_file, encoding="latin1")
 
     with st.expander("Preview Uploaded Dataset", expanded=False):
         st.dataframe(df.head(10), width="stretch")
